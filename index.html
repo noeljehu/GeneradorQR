@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de QR Dinámico</title>
+<!-- Librerías -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1d2671, #c33764);
+    color: #fff;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  h1 { margin-bottom: 20px; }
+  input {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    width: 70%;
+    margin-bottom: 10px;
+  }
+  button {
+    padding: 10px 20px;
+    background: #00c9ff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px;
+  }
+  button:hover { background: #92fe9d; }
+  #qrcode { margin-top: 20px; display: inline-block; padding: 10px; background: white; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Generador de QR Dinámico</h1>
+  <input type="text" id="text" placeholder="Escribe tu nombre">
+  <button onclick="generateQR()">Generar QR</button>
+  <div id="qrcode"></div>
+</div>
+
+<script>
+// Función para generar QR
+function generateQR() {
+  let name = document.getElementById("text").value.trim();
+  let qrContainer = document.getElementById("qrcode");
+  qrContainer.innerHTML = ""; // limpia anterior
+
+  if(!name) { alert("Escribe un nombre"); return; }
+
+  // URL dinámica que muestra el nombre
+  let url = `https://noeljehu.github.io/GeneradorQR/#show?name=${encodeURIComponent(name)}`;
+
+  // Generar QR
+  new QRCode(qrContainer, {
+    text: url,
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  // Animación
+  anime({
+    targets: "#qrcode",
+    scale: [0,1],
+    opacity: [0,1],
+    duration: 1000,
+    easing: "easeOutElastic(1, .5)"
+  });
+}
+
+// Función para mostrar nombre dinámicamente si hay parámetro
+function showNameFromHash() {
+  const hash = window.location.hash;
+  if(hash.startsWith("#show")) {
+    const params = new URLSearchParams(hash.replace("#show?", ""));
+    const name = params.get("name") || "Amigo";
+    document.body.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;"><h1 style="font-size:3em;color:#333;">Hola, ${name}!</h1></div>`;
+  }
+}
+
+// Ejecutar al cargar
+window.onload = showNameFromHash;
+</script>
+
+</body>
+</html>
